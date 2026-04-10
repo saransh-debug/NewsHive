@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "sweetalert2": "^11.26.24",
+    "toastify-js": "^1.12.0"
+  }
+}

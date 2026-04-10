@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/dist/styles.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <title>NEWS-HUB</title>
+</head>
+<body class="bg-black min-h-screen text-white">
+
+    <!-- NAVBAR -->
+    <nav class="bg-black/95 backdrop-blur-md border-b-2 border-cyan-400 shadow-lg shadow-cyan-500/20 sticky top-0 z-50">
+        <div class="max-w-full px-4 py-4">
+            <div class="flex items-center justify-between">
+                <a href="#" class="text-2xl font-bold gradient-text">NEWS-HUB</a>
+                
+                <button class="md:hidden text-cyan-400" type="button" id="mobile-menu-btn">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+
+                <div class="hidden md:flex justify-center" id="nav-menu">
+                    <ul class="flex gap-3 items-center">
+                        <li>
+                            <button onclick=filterbynewspaper("TOI") class="nav-btn">TIMES OF INDIA</button>
+                        </li>
+                        <li>-
+                            <button onclick=filterbynewspaper("Hindustan_Times") class="nav-btn">HINDUSTAN TIMES</button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden mt-3 pb-3">
+                <ul class="flex flex-col gap-2">
+                    <li class="flex justify-center">
+                        <button  class="nav-btn">TIMES OF INDIA</button>
+                    </li>
+                    <li class="flex justify-center">
+                        <button  class="nav-btn">HINDUSTAN TIMES</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- PAGE BODY: sidebar + main -->
+    <div class="flex min-h-screen">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="hidden lg:block w-64 bg-gray-950 border-r border-cyan-400/25 sticky top-20 max-h-[calc(100vh-80px)] overflow-y-auto">
+            <div class="p-6">
+                <div class="text-xs uppercase tracking-widest text-cyan-400 font-semibold mb-4 pb-3 border-b border-cyan-400/20">
+                    Latest Headlines
+                </div>
+                <div class="space-y-0.5" id="sidebar-list">
+                    <!-- populated by JS -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="flex-1 min-w-0 p-6 lg:p-8">
+            <div class="flex justify-end mb-6">
+                <button class="gradient-refresh px-6 py-2 rounded-lg font-semibold flex items-center gap-2 hover:-translate-y-1 hover:shadow-lg transition-all duration-300 active:translate-y-0" onclick="refreshNews()">
+                    <span>🔄</span> Refresh
+                </button>
+            </div>
+
+            <h1 class="text-center text-4xl lg:text-5xl font-extrabold gradient-text uppercase tracking-widest mb-12" id="newspaper_name">
+                TOI NEWS
+            </h1>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" id="card-container">
+                <!-- populated by JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+
+        var global_data = {}
+        var global_newspaper_name =document.getElementById('newspaper_name')
+        document.getElementById('mobile-menu-btn')?.addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+        
+        async function fetch_data() {
+            try {
+                const api_data = await fetch('http://127.0.0.1:8000/api/news_data/')
+                if (!api_data.ok) throw new Error(`HTTP Error: ${api_data.status}`)
+                const data = await api_data.json()
+                console.log(typeof data)
+                global_data  = data
+                global_newspaper_name.innerText = "TOI"
+                 const filtered = global_data.filter(n =>
+                        n.newspaper[0].name === "TOI"
+                    )
+
+                    display_data(filtered)
+                    display_sidebar(global_data)
+                
+            } catch (error) {
+                console.log("Error:", error)
+            }
+        }
+
+        async function refreshNews() {
+                console.log(global_newspaper_name.innerText)
+                if (global_newspaper_name.innerText=='TOI'){
+                    console.log("called TOI FETCHER")
+                    try{
+                     const api_data = await fetch("http://127.0.0.1:8000/api/news_data/scrape_data")
+                
+                        if (api_data.status==429 ){
+                            Toastify({
+                            text: `${await api_data.json().then(res=>res.detail)}`,
+                            className: "info",
+                            style: {
+                                background: "linear-gradient(to right, #00b09b, #96c93d)",
+                            }
+                            }).showToast();
+                            return
+                            }
+                        const data = await api_data.json()
+                        
+                        if (data ) fetch_data()
+                        
+                            } catch (error) {
+                                console.log("Error refreshing news:", error)
+                            }
+        
+                }
+                else if (global_newspaper_name.innerText=='HINDUSTAN_TIMES'){
+                    console.log("called hi fetcher")
+                    try{
+                     const api_data = await fetch("http://127.0.0.1:8000/api/news_data/hindustan_times_scraper")
+                        
+                        if (api_data.status==429 ){
+                            Toastify({
+                            text: `${await api_data.json().then(res=>res.detail)}`,
+                            className: "info",
+                            style: {
+                                background: "linear-gradient(to right, #00b09b, #96c93d)",
+                            }
+                            }).showToast();
+                            return
+                            }
+                        const data = await api_data.json()
+                        
+                        if (data ) fetch_data()
+                        
+                            } catch (error) {
+                                console.log("Error refreshing news:", error)
+                            }
+                }
+               
+        }
+
+        function display_sidebar(data) {
+            const sidebarList = document.getElementById("sidebar-list")
+            sidebarList.innerHTML = ""
+
+            data.forEach((item, index) => {
+                if (item.img==="None"){
+                    const linkHostname = (() => {
+                    try { return new URL(item.link).hostname.replace("www.", "") }
+                    catch { return item.link }
+                })()
+                const div = document.createElement("div")
+                div.className = `p-2 rounded-lg transition-colors cursor-pointer ${index === 0 ? 'bg-cyan-400 bg-opacity-10 border border-cyan-400 border-opacity-30' : 'hover:bg-cyan-400 hover:bg-opacity-5'}`
+                div.innerHTML = `
+                    <p class="text-xs text-gray-300 font-medium mb-1 line-clamp-2">${item.title}</p>
+                    <a class="text-xs text-cyan-400 opacity-75 hover:opacity-100 hover:underline inline-block whitespace-nowrap overflow-hidden text-ellipsis max-w-full transition-opacity" href="${item.link}" target="_blank" title="${item.link}">${linkHostname} ↗</a>
+                `
+                sidebarList.appendChild(div)
+                }
+            })
+        }
+
+        function filterbynewspaper(papername){
+            console.log("called"+papername)
+            const filtered = global_data.filter((n)=>n.newspaper[0].name==papername)
+            display_data(filtered)
+        }
+        
+
+        function display_data(data) {
+            
+            
+            const container = document.getElementById("card-container")
+            container.innerHTML = ""
+            global_newspaper_name.innerHTML = data[0].newspaper[0].name
+            data.forEach(item => {
+                if (item.img!="None"){
+                    const card = `
+                <div class="rounded-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400 hover:shadow-lg hover:shadow-cyan-500/30 border-2 border-gray-200 bg-white flex flex-col h-full card-shadow">
+                    <img src="${item.img}" class="h-24 object-cover transition-transform duration-300 hover:scale-105" alt="${item.title}">
+                    <div class="p-2.5 flex flex-col flex-grow">
+                        <h5 class="font-bold text-cyan-600 mb-2 text-xs leading-relaxed line-clamp-2">${item.title}</h5>
+                        <p class="text-gray-700 text-xs mb-2 flex-grow leading-relaxed line-clamp-2">${item.desc == 'None' ? "Read More 👇" : item.desc.substring(0, 50) + ".."}</p>
+                        <a href="${item.link}" class="gradient-btn px-2 py-1 text-xs rounded-lg font-semibold inline-block text-center transition-all duration-300 hover:translate-x-1 hover:shadow-lg" target="_blank">Read</a>
+                    </div>
+                </div>`
+                container.innerHTML += card
+                }
+                
+            })
+        }
+
+    fetch_data()
+    </script>
+
+</body>
+</html>
