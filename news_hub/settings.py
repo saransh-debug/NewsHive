@@ -38,10 +38,23 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'news_hub_App',
+     'django_celery_results',
      'tailwind',
      'theme',
     
 ]
+
+
+CELERY_BROKER_URL = 'amqps://ilqjhulk:hsbaEbfMZisTZDVd-BNeN0W3a6_qHtvm@capybara.lmq.cloudamqp.com/ilqjhulk'
+
+
+# pick which cache from the CACHES setting.
+
+
+# django setting.
+
+CELERY_RESULT_BACKEND = ('django-db')
+CELERY_TIMEZONE = ('UTC')
 
 TAILWIND_APP_NAME = 'theme' # This is the name of the app that will be used to generate the tailwind files
 INTERNAL_IPS = ['127.0.0.1']
