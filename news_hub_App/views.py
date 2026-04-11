@@ -7,6 +7,7 @@ from .models import newspapers, news_data
 from .serializer import newspapersSerializer, news_dataSerializer
 from rest_framework.decorators import action
 from .rate_limiter import rate_limit
+from .tasks import TOI_queue , HI_queue
 
 def homepage(request):
     return render(request , "home.html")
@@ -25,7 +26,7 @@ class get_data_viewset(ModelViewSet):
     @rate_limit(max_requests=5 , timeout_time=60) 
     def scrape_data(self , request ):
         
-        toi()
+        TOI_queue.delay()
         
         return Response({
             "message":"data scraped successfully"
@@ -33,7 +34,7 @@ class get_data_viewset(ModelViewSet):
     @action(detail=False , methods=['GET'])
     @rate_limit(max_requests=5 , timeout_time=60)
     def hindustan_times_scraper(self , request):
-        HI()
+        HI_queue.delay()
 
         return Response({
             "message":"Hindustan times scraped"
