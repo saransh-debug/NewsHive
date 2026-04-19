@@ -62,7 +62,7 @@ def TOI_data(newspaper_object):
             news_obj.newspaper.add(newspaper_object)
         
     except Exception as e:
-        print(e)
+        pass
         
     
 def toi():
@@ -99,7 +99,7 @@ def hindustan_times(newspaper):
             
             
         except Exception as e:
-            print(e)
+            pass
     print(len(news_collection))
     try:
         for news in news_collection:
@@ -115,5 +115,12 @@ def HI():
     obj , created = newspapers.objects.get_or_create(name ="Hindustan_Times")
     hindustan_times(obj)
     
+    
+def Bhaskar(newspaper):
+  pass  
+
+def DB():
+    obj , created = newspapers.objects.get_or_create(name = "Bhaskar")
+    Bhaskar(obj)
     
 
